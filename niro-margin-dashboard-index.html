@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>niro — margin model</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --parchment: #E8E4D4;
+  --parchment-dark: #DDD8C4;
+  --parchment-deeper: #D0CAAF;
+  --charcoal: #3A3830;
+  --charcoal-light: #5A5648;
+  --charcoal-muted: #8A8470;
+  --mint: #8FDBBF;
+  --mint-dark: #5EC4A0;
+  --tan: #C8A87A;
+  --tan-light: #E0C89A;
+  --cream: #F5F2E8;
+  --red-warm: #C85A3A;
+  --green-good: #4A7A4A;
+  --amber: #B88020;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--parchment);
+  color: var(--charcoal);
+  min-height: 100vh;
+  font-size: 13px;
+  /* subtle grain texture via SVG */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+}
+
+/* ── HEADER ── */
+.header {
+  background: var(--charcoal);
+  padding: 0 24px;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  box-shadow: 0 2px 16px rgba(58,56,48,0.25);
+}
+
+/* LOGO — recreating the niro wordmark with diamond dot */
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0;
+  text-decoration: none;
+}
+
+.logo-wordmark {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.logo-niro {
+  font-family: 'DM Serif Display', serif;
+  font-size: 26px;
+  color: var(--parchment);
+  letter-spacing: 1px;
+  line-height: 1;
+}
+
+/* Diamond dot above the i */
+.logo-diamond {
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 6px;
+  height: 6px;
+  background: var(--mint);
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.logo-tagline {
+  font-size: 9px;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--charcoal-muted);
+  font-weight: 400;
+  padding-left: 12px;
+  border-left: 1px solid rgba(255,255,255,0.1);
+  line-height: 1.4;
+}
+
+/* TABS */
+.tabs {
+  display: flex;
+  align-items: stretch;
+  overflow-x: auto;
+  scrollbar-width: none;
+  gap: 0;
+}
+.tabs::-webkit-scrollbar { display: none; }
+
+.tab {
+  padding: 0 20px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  color: var(--charcoal-muted);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  transition: color 0.15s, border-color 0.15s;
+  user-select: none;
+  gap: 6px;
+}
+.tab:hover { color: var(--parchment); }
+.tab.active { color: var(--mint); border-bottom-color: var(--mint); }
+.tab.disabled { opacity: 0.3; cursor: default; pointer-events: none; }
+.tab.add-tab { font-size: 20px; font-weight: 200; color: rgba(255,255,255,0.2); padding: 0 16px; }
+.tab.add-tab:hover { color: rgba(255,255,255,0.5); }
+.soon-dot {
+  width: 5px; height: 5px;
+  background: var(--tan);
+  border-radius: 50%;
+  opacity: 0.6;
+}
+
+/* CONTENT */
+.content { display: none; }
+.content.active { display: block; }
+
+/* PAGE */
+.page {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 20px 18px 40px;
+  display: grid;
+  grid-template-columns: 290px 1fr;
+  gap: 16px;
+  align-items: start;
+}
+@media (max-width: 720px) {
+  .page { grid-template-columns: 1fr; gap: 14px; padding: 14px 14px 32px; }
+}
+
+/* ── INPUT PANEL ── */
+/* Styled as a "stamp card" with dotted border */
+.input-panel {
+  background: var(--cream);
+  border-radius: 4px;
+  position: relative;
+  /* dotted stamp border effect */
+  outline: 2px dashed var(--parchment-deeper);
+  outline-offset: 4px;
+  box-shadow: 2px 3px 12px rgba(58,56,48,0.12);
+}
+
+.input-panel-header {
+  background: var(--charcoal);
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: 2px 2px 0 0;
+}
+
+.input-panel-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 15px;
+  color: var(--parchment);
+  letter-spacing: 0.5px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.input-panel-title::before {
+  content: '◆';
+  font-size: 7px;
+  color: var(--mint);
+}
+
+.input-panel-hint {
+  font-size: 10px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--charcoal-muted);
+}
+
+.input-body { padding: 4px 0 8px; }
+
+.sec {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--tan);
+  padding: 12px 18px 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sec::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--parchment-darker, #C8C2AC);
+  opacity: 0.6;
+}
+.sec:first-child { padding-top: 14px; }
+
+.irow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 18px;
+  gap: 10px;
+  transition: background 0.1s;
+}
+.irow:hover { background: rgba(200,168,122,0.06); }
+.irow:last-of-type { padding-bottom: 8px; }
+
+.ilbl {
+  font-size: 12.5px;
+  color: var(--charcoal-light);
+  flex: 1;
+  line-height: 1.3;
+  font-weight: 400;
+}
+.inote {
+  display: block;
+  font-size: 10px;
+  color: var(--charcoal-muted);
+  margin-top: 1px;
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--parchment-deeper);
+  border-radius: 4px;
+  background: var(--parchment);
+  width: 90px;
+  flex-shrink: 0;
+  overflow: hidden;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.field:focus-within {
+  border-color: var(--tan);
+  box-shadow: 0 0 0 2px rgba(200,168,122,0.2);
+}
+.fpre, .fsuf {
+  font-size: 11px;
+  color: var(--charcoal-muted);
+  padding: 0 6px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  background: var(--parchment-dark);
+  flex-shrink: 0;
+  font-weight: 500;
+}
+.fpre { border-right: 1px solid var(--parchment-deeper); }
+.fsuf { border-left: 1px solid var(--parchment-deeper); }
+
+input[type="number"] {
+  border: none;
+  background: transparent;
+  outline: none;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--charcoal);
+  width: 100%;
+  padding: 0 8px;
+  height: 28px;
+  -moz-appearance: textfield;
+}
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+/* ── RESULTS ── */
+.results { display: flex; flex-direction: column; gap: 14px; }
+
+/* HERO — three metric cells */
+.hero {
+  background: var(--charcoal);
+  border-radius: 4px;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  overflow: hidden;
+  box-shadow: 2px 3px 12px rgba(58,56,48,0.2);
+  position: relative;
+}
+
+/* decorative diagonal stripe */
+.hero::after {
+  content: '';
+  position: absolute;
+  top: 0; right: 0; bottom: 0;
+  width: 3px;
+  background: var(--mint);
+  opacity: 0.4;
+}
+
+.hcell {
+  padding: 18px 20px;
+  border-right: 1px solid rgba(255,255,255,0.07);
+  position: relative;
+}
+.hcell:last-child { border-right: none; }
+
+.hlbl {
+  font-size: 9px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--charcoal-muted);
+  margin-bottom: 6px;
+}
+
+.hval {
+  font-family: 'DM Serif Display', serif;
+  font-size: 36px;
+  line-height: 1;
+  color: var(--mint);
+  transition: color 0.3s;
+  letter-spacing: -0.5px;
+}
+.hval.md { font-size: 24px; color: var(--parchment); }
+
+.hsub {
+  font-size: 10px;
+  color: var(--charcoal-muted);
+  margin-top: 5px;
+}
+
+/* SECTION TOTALS */
+.totals {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+@media (max-width: 500px) {
+  .totals { grid-template-columns: repeat(3, 1fr); }
+  .totals .tcell:nth-child(4),
+  .totals .tcell:nth-child(5) { }
+  .hero { grid-template-columns: 1fr 1fr; }
+  .hcell:nth-child(3) { grid-column: span 2; border-top: 1px solid rgba(255,255,255,0.07); border-right: none; }
+}
+
+.tcell {
+  background: var(--cream);
+  border: 1px solid var(--parchment-deeper);
+  border-radius: 4px;
+  padding: 12px 12px 10px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 1px 2px 6px rgba(58,56,48,0.07);
+}
+/* color accent bar at top */
+.tcell::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+}
+.tcell:nth-child(1)::before { background: #C85A3A; }
+.tcell:nth-child(2)::before { background: #B88020; }
+.tcell:nth-child(3)::before { background: #4A7AC8; }
+.tcell:nth-child(4)::before { background: #5EC4A0; }
+.tcell:nth-child(5)::before { background: #9060C0; }
+
+.tlbl {
+  font-size: 9px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--charcoal-muted);
+  margin-bottom: 7px;
+  min-height: 22px;
+  display: flex;
+  align-items: flex-end;
+  line-height: 1.2;
+}
+.tval {
+  font-family: 'DM Serif Display', serif;
+  font-size: 18px;
+  color: var(--charcoal);
+  line-height: 1;
+}
+.tpct {
+  font-size: 10px;
+  color: var(--charcoal-muted);
+  margin-top: 3px;
+}
+
+/* WATERFALL CARD */
+.wf-card {
+  background: var(--cream);
+  border: 1px solid var(--parchment-deeper);
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: 1px 2px 8px rgba(58,56,48,0.08);
+}
+.wf-header {
+  background: var(--parchment-dark);
+  padding: 11px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--parchment-deeper);
+}
+.wf-title {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--charcoal-light);
+}
+
+.wf-body { padding: 14px 16px 16px; }
+
+.wfrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+.wfrow:last-child { margin-bottom: 0; }
+.wfrow.divider { margin: 6px 0; border-top: 1px dashed var(--parchment-deeper); padding-top: 6px; }
+
+.wflbl {
+  font-size: 11.5px;
+  color: var(--charcoal-light);
+  width: 126px;
+  flex-shrink: 0;
+  text-align: right;
+  line-height: 1.2;
+}
+.wftrack {
+  flex: 1;
+  height: 18px;
+  background: var(--parchment);
+  border-radius: 2px;
+  overflow: hidden;
+  border: 1px solid var(--parchment-deeper);
+}
+.wfbar {
+  height: 100%;
+  border-radius: 2px;
+  min-width: 3px;
+  transition: width 0.4s cubic-bezier(.4,0,.2,1);
+}
+.wfbar.b0 { background: var(--charcoal); }
+.wfbar.b1 { background: #C85A3A; }
+.wfbar.b2 { background: #B88020; }
+.wfbar.b3 { background: #4A7AC8; }
+.wfbar.b4 { background: #5EC4A0; }
+.wfbar.b5 { background: #9060C0; }
+.wfbar.b6 { background: var(--mint-dark); }
+
+.wfnum {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--charcoal);
+  width: 58px;
+  flex-shrink: 0;
+  text-align: right;
+}
+
+/* ── BLANK TAB ── */
+.blank {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 80px 18px;
+  text-align: center;
+}
+.blank-inner {
+  display: inline-block;
+  border: 2px dashed var(--parchment-deeper);
+  border-radius: 4px;
+  padding: 48px 64px;
+}
+.blank-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 20px;
+  color: var(--charcoal-light);
+  margin-bottom: 8px;
+}
+.blank-sub { font-size: 13px; color: var(--charcoal-muted); }
+
+/* ── MODAL ── */
+.overlay {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(58,56,48,0.5);
+  backdrop-filter: blur(3px);
+  z-index: 200;
+  align-items: center;
+  justify-content: center;
+}
+.overlay.open { display: flex; }
+.modal {
+  background: var(--cream);
+  border-radius: 4px;
+  outline: 2px dashed var(--parchment-deeper);
+  outline-offset: 4px;
+  padding: 26px 24px 22px;
+  width: 320px;
+  box-shadow: 4px 6px 24px rgba(58,56,48,0.25);
+}
+.modal h3 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 17px;
+  color: var(--charcoal);
+  margin-bottom: 14px;
+}
+.modal input[type="text"] {
+  width: 100%;
+  border: 1px solid var(--parchment-deeper);
+  border-radius: 4px;
+  background: var(--parchment);
+  padding: 9px 12px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  color: var(--charcoal);
+  outline: none;
+  transition: border-color 0.15s;
+}
+.modal input[type="text"]:focus { border-color: var(--tan); }
+.mbtns { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; }
+.btn {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 8px 16px;
+  border-radius: 4px;
+  border: 1px solid var(--parchment-deeper);
+  background: var(--parchment);
+  cursor: pointer;
+  color: var(--charcoal-light);
+  transition: background 0.12s;
+}
+.btn:hover { background: var(--parchment-dark); }
+.btn.primary {
+  background: var(--charcoal);
+  color: var(--parchment);
+  border-color: var(--charcoal);
+}
+.btn.primary:hover { background: var(--charcoal-light); }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="logo">
+    <div class="logo-wordmark">
+      <!-- SVG niro wordmark matching brand: rounded letters, diamond dot on i -->
+      <svg viewBox="0 0 88 32" height="28" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- n -->
+        <path d="M4 24V10h3.5v2.2c.8-1.6 2.4-2.6 4.4-2.6 3.2 0 5.1 2.1 5.1 5.6V24H13.5V15.8c0-1.9-.9-3-2.6-3-1.8 0-3.4 1.3-3.4 3.8V24H4z" fill="#E8E4D4"/>
+        <!-- i with diamond dot -->
+        <path d="M21.5 24V10H25v14h-3.5z" fill="#E8E4D4"/>
+        <rect x="23.25" y="4.75" width="5" height="5" rx="0" fill="#8FDBBF" transform="rotate(45 23.25 4.75)" />
+        <!-- r -->
+        <path d="M29.5 24V10H33v2.4c.9-1.7 2.3-2.7 4.2-2.7.4 0 .8.05 1.1.12V13c-.4-.1-.9-.16-1.4-.16-2.1 0-3.9 1.4-3.9 4.2V24h-3.5z" fill="#E8E4D4"/>
+        <!-- o -->
+        <path d="M39.5 17c0-4 2.8-7.4 7.2-7.4s7.2 3.4 7.2 7.4-2.8 7.4-7.2 7.4-7.2-3.4-7.2-7.4zm3.6 0c0 2.4 1.5 4.2 3.6 4.2s3.6-1.8 3.6-4.2-1.5-4.2-3.6-4.2-3.6 1.8-3.6 4.2z" fill="#E8E4D4"/>
+      </svg>
+    </div>
+    <div class="logo-tagline">Clean Energy<br>Margin Model</div>
+  </div>
+
+  <div class="tabs" id="tabBar">
+    <div class="tab active" data-tab="d2c">D2C</div>
+    <div class="tab disabled" data-tab="blinkit">Blinkit <span class="soon-dot"></span></div>
+    <div class="tab disabled" data-tab="offline">Offline <span class="soon-dot"></span></div>
+    <div class="tab add-tab" id="addTabBtn">+</div>
+  </div>
+</div>
+
+<!-- D2C TAB -->
+<div class="content active" id="tab-d2c">
+  <div class="page">
+
+    <!-- INPUTS -->
+    <div class="input-panel">
+      <div class="input-panel-header">
+        <span class="input-panel-title">Inputs</span>
+        <span class="input-panel-hint">adjust to model</span>
+      </div>
+      <div class="input-body">
+
+        <div class="sec">Core</div>
+        <div class="irow">
+          <span class="ilbl">MRP <span class="inote">per can</span></span>
+          <div class="field"><span class="fpre">₹</span><input type="number" id="mrp" value="125" step="5"></div>
+        </div>
+        <div class="irow">
+          <span class="ilbl">Pack size <span class="inote">cans / order</span></span>
+          <div class="field"><input type="number" id="packSize" value="6" step="1" style="padding-left:10px"></div>
+        </div>
+        <div class="irow">
+          <span class="ilbl">GST rate</span>
+          <div class="field"><input type="number" id="gst" value="40" step="1" style="padding-left:10px"><span class="fsuf">%</span></div>
+        </div>
+
+        <div class="sec">COGS</div>
+        <div class="irow">
+          <span class="ilbl">Raw material + mfg <span class="inote">Sippin quote</span></span>
+          <div class="field"><span class="fpre">₹</span><input type="number" id="cogs" value="28" step="0.5"></div>
+        </div>
+        <div class="irow">
+          <span class="ilbl">Can sleeve / label</span>
+          <div class="field"><span class="fpre">₹</span><input type="number" id="sleeve" value="2.25" step="0.25"></div>
+        </div>
+
+        <div class="sec">Inbound Logistics</div>
+        <div class="irow">
+          <span class="ilbl">Transport / can <span class="inote">GZB → Delhi WH</span></span>
+          <div class="field"><span class="fpre">₹</span><input type="number" id="transport" value="0.4" step="0.1"></div>
+        </div>
+        <div class="irow">
+          <span class="ilbl">Warehouse rent / mo</span>
+          <div class="field"><span class="fpre">₹</span><input type="number" id="warehouseRent" value="8000" step="500"></div>
+        </div>
+        <div class="irow">
+          <span class="ilbl">Months on shelf</span>
+          <div class="field"><input type="number" id="months" value="3" step="1" style="padding-left:10px"></div>
+        </div>
+        <div class="irow">
+          <span class="ilbl">Cans stocked</span>
+          <div class="field"><input type="number" id="cansStocked" value="20000" step="1000" style="padding-left:10px"></div>
+        </div>
+        <div class="irow">
+          <span class="ilbl">Overheads / mo <span class="inote">helper + elec + misc</span></span>
+          <div class="field"><span class="fpre">₹</span><input type="number" id="overheads" value="25000" step="1000"></div>
+        </div>
+
+        <div class="sec">E-Commerce</div>
+        <div class="irow">
+          <span class="ilbl">Payment gateway</span>
+          <div class="field"><input type="number" id="pgRate" value="2" step="0.1" style="padding-left:10px"><span class="fsuf">%</span></div>
+        </div>
+        <div class="irow">
+          <span class="ilbl">Website maint / mo</span>
+          <div class="field"><span class="fpre">₹</span><input type="number" id="webMaint" value="5300" step="100"></div>
+        </div>
+
+        <div class="sec">Packaging + Shipping</div>
+        <div class="irow">
+          <span class="ilbl">External box</span>
+          <div class="field"><span class="fpre">₹</span><input type="number" id="extBox" value="15" step="1"></div>
+        </div>
+        <div class="irow">
+          <span class="ilbl">Bubble wrap / box</span>
+          <div class="field"><span class="fpre">₹</span><input type="number" id="bubbleWrap" value="4" step="0.5"></div>
+        </div>
+        <div class="irow">
+          <span class="ilbl">Avg shipping <span class="inote">Delhi → Pan India</span></span>
+          <div class="field"><span class="fpre">₹</span><input type="number" id="shipping" value="82" step="1"></div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- RESULTS -->
+    <div class="results">
+
+      <div class="hero">
+        <div class="hcell">
+          <div class="hlbl">Gross Margin %</div>
+          <div class="hval" id="gmPct">—</div>
+          <div class="hsub">on post-GST revenue</div>
+        </div>
+        <div class="hcell">
+          <div class="hlbl">Margin / Can</div>
+          <div class="hval md" id="gmVal">—</div>
+          <div class="hsub" id="costNote">—</div>
+        </div>
+        <div class="hcell">
+          <div class="hlbl">Ex-GST Revenue</div>
+          <div class="hval md" id="exGSTVal">—</div>
+          <div class="hsub" id="gstNote">—</div>
+        </div>
+      </div>
+
+      <div class="totals">
+        <div class="tcell">
+          <div class="tlbl">COGS</div>
+          <div class="tval" id="tc-cogs">—</div>
+          <div class="tpct" id="tp-cogs">—</div>
+        </div>
+        <div class="tcell">
+          <div class="tlbl">Inbound + WH</div>
+          <div class="tval" id="tc-logistics">—</div>
+          <div class="tpct" id="tp-logistics">—</div>
+        </div>
+        <div class="tcell">
+          <div class="tlbl">E-Commerce</div>
+          <div class="tval" id="tc-ecomm">—</div>
+          <div class="tpct" id="tp-ecomm">—</div>
+        </div>
+        <div class="tcell">
+          <div class="tlbl">Packaging</div>
+          <div class="tval" id="tc-packaging">—</div>
+          <div class="tpct" id="tp-packaging">—</div>
+        </div>
+        <div class="tcell">
+          <div class="tlbl">Shipping</div>
+          <div class="tval" id="tc-shipping">—</div>
+          <div class="tpct" id="tp-shipping">—</div>
+        </div>
+      </div>
+
+      <div class="wf-card">
+        <div class="wf-header">
+          <span class="wf-title">Cost Waterfall</span>
+          <span style="font-size:10px;color:var(--charcoal-muted);letter-spacing:1px;">₹ PER CAN</span>
+        </div>
+        <div class="wf-body" id="wf"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- BLINKIT -->
+<div class="content" id="tab-blinkit">
+  <div class="blank">
+    <div class="blank-inner">
+      <div class="blank-title">Blinkit model</div>
+      <div class="blank-sub">Upload your Blinkit sheet tomorrow and I'll build this out.</div>
+    </div>
+  </div>
+</div>
+
+<!-- OFFLINE -->
+<div class="content" id="tab-offline">
+  <div class="blank">
+    <div class="blank-inner">
+      <div class="blank-title">Offline / GT model</div>
+      <div class="blank-sub">Upload your offline distribution sheet and I'll build this out.</div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <h3>Add a channel</h3>
+    <input type="text" id="newTabName" placeholder="e.g. Zepto, Swiggy, Modern Trade…" maxlength="30">
+    <div class="mbtns">
+      <button class="btn" id="cancelBtn">Cancel</button>
+      <button class="btn primary" id="addBtn">Add</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const IDS = ['mrp','packSize','gst','cogs','sleeve','transport','warehouseRent',
+  'months','cansStocked','overheads','pgRate','webMaint','extBox','bubbleWrap','shipping'];
+
+function calc() {
+  const v = {};
+  IDS.forEach(id => { v[id] = parseFloat(document.getElementById(id).value) || 0; });
+
+  const gstRate = v.gst / 100;
+  const exGST   = v.mrp / (1 + gstRate);
+
+  const totalCOGS  = v.cogs + v.sleeve;
+  const whCan      = (v.warehouseRent * v.months) / v.cansStocked;
+  const ohCan      = (v.overheads * v.months) / v.cansStocked;
+  const totalLog   = v.transport + whCan + ohCan;
+  const pgCost     = v.mrp * (v.pgRate / 100);   // on MRP
+  const webCan     = (v.webMaint * v.months) / v.cansStocked;
+  const totalEcomm = pgCost + webCan;
+  const packCan    = (v.extBox + v.bubbleWrap) / v.packSize;
+  const shipCan    = v.shipping / v.packSize;
+
+  const totalCost = totalCOGS + totalLog + totalEcomm + packCan + shipCan;
+  const gm        = exGST - totalCost;
+  const gmPct     = (gm / exGST) * 100;
+
+  const gmEl = document.getElementById('gmPct');
+  gmEl.textContent = gmPct.toFixed(1) + '%';
+  gmEl.style.color = gmPct >= 30 ? '#8FDBBF' : gmPct >= 15 ? '#C8A87A' : '#C85A5A';
+
+  const gmValEl = document.getElementById('gmVal');
+  gmValEl.textContent = '₹' + gm.toFixed(2);
+  gmValEl.style.color = gm >= 0 ? '#E8E4D4' : '#C85A5A';
+
+  document.getElementById('costNote').textContent = 'total cost ₹' + totalCost.toFixed(2);
+  document.getElementById('exGSTVal').textContent = '₹' + exGST.toFixed(2);
+  document.getElementById('gstNote').textContent  = 'GST ₹' + (v.mrp - exGST).toFixed(2) + ' · MRP ₹' + v.mrp;
+
+  [['cogs',totalCOGS],['logistics',totalLog],['ecomm',totalEcomm],
+   ['packaging',packCan],['shipping',shipCan]].forEach(([id, val]) => {
+    document.getElementById('tc-'+id).textContent = '₹' + val.toFixed(2);
+    document.getElementById('tp-'+id).textContent = ((val/exGST)*100).toFixed(1) + '% of rev';
+  });
+
+  const rows = [
+    {lbl:'Revenue (ex-GST)', val:exGST,       cls:'b0'},
+    {lbl:'COGS',             val:-totalCOGS,   cls:'b1'},
+    {lbl:'Inbound + WH',    val:-totalLog,    cls:'b2'},
+    {lbl:'E-Commerce',       val:-totalEcomm,  cls:'b3'},
+    {lbl:'Packaging',        val:-packCan,     cls:'b4'},
+    {lbl:'Shipping',         val:-shipCan,     cls:'b5'},
+    {lbl:'Gross Margin',     val:gm,           cls:'b6', divider:true},
+  ];
+
+  document.getElementById('wf').innerHTML = rows.map(r => {
+    const abs = Math.abs(r.val);
+    const pct = Math.max(1.5, (abs / exGST) * 100);
+    const lbl = (r.val < 0 ? '−₹' : '₹') + abs.toFixed(2);
+    const div = r.divider ? ' divider' : '';
+    return `<div class="wfrow${div}">
+      <div class="wflbl">${r.lbl}</div>
+      <div class="wftrack"><div class="wfbar ${r.cls}" style="width:${pct.toFixed(1)}%"></div></div>
+      <div class="wfnum">${lbl}</div>
+    </div>`;
+  }).join('');
+}
+
+IDS.forEach(id => document.getElementById(id).addEventListener('input', calc));
+
+// Tabs
+document.getElementById('tabBar').addEventListener('click', e => {
+  const t = e.target.closest('.tab');
+  if (!t || t.classList.contains('disabled') || t.id === 'addTabBtn') return;
+  const tid = t.dataset.tab; if (!tid) return;
+  document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+  t.classList.add('active');
+  document.querySelectorAll('.content').forEach(x => x.classList.remove('active'));
+  document.getElementById('tab-' + tid)?.classList.add('active');
+});
+
+// Add tab modal
+const overlay = document.getElementById('overlay');
+document.getElementById('addTabBtn').onclick = () => { overlay.classList.add('open'); document.getElementById('newTabName').focus(); };
+document.getElementById('cancelBtn').onclick = () => overlay.classList.remove('open');
+overlay.onclick = e => { if (e.target === overlay) overlay.classList.remove('open'); };
+document.getElementById('addBtn').onclick = () => {
+  const name = document.getElementById('newTabName').value.trim();
+  if (!name) return;
+  const tid = name.toLowerCase().replace(/\s+/g, '-');
+  const t = document.createElement('div');
+  t.className = 'tab'; t.dataset.tab = tid; t.textContent = name;
+  document.getElementById('tabBar').insertBefore(t, document.getElementById('addTabBtn'));
+  const c = document.createElement('div');
+  c.className = 'content'; c.id = 'tab-' + tid;
+  c.innerHTML = `<div class="blank"><div class="blank-inner"><div class="blank-title">${name} model</div><div class="blank-sub">Upload your ${name} sheet to build this out.</div></div></div>`;
+  document.body.appendChild(c);
+  document.getElementById('newTabName').value = '';
+  overlay.classList.remove('open');
+};
+document.getElementById('newTabName').onkeydown = e => {
+  if (e.key === 'Enter') document.getElementById('addBtn').click();
+  if (e.key === 'Escape') overlay.classList.remove('open');
+};
+
+calc();
+</script>
+</body>
+</html>
